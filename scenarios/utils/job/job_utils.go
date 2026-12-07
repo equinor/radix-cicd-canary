@@ -174,47 +174,6 @@ func GetLogForStep(ctx context.Context, cfg config.Config, appName, jobName, ste
 	return applicationJobLogs.Payload
 }
 
-// GetPipelineRuns gets pipeline runs from job name
-func GetPipelineRuns(ctx context.Context, cfg config.Config, appName, jobName string) ([]*models.PipelineRun, error) {
-	impersonateUser := cfg.GetImpersonateUser()
-	impersonateGroup := cfg.GetImpersonateGroups()
-
-	params := pipelineJobClient.NewGetTektonPipelineRunsParams().
-		WithAppName(appName).
-		WithJobName(jobName).
-		WithImpersonateUser(impersonateUser).
-		WithImpersonateGroup(impersonateGroup)
-
-	client := httpUtils.GetJobClient(cfg)
-	response, err := client.GetTektonPipelineRunsContext(ctx, params, nil)
-	if err != nil {
-		return nil, fmt.Errorf("failed to fetch pipelinerun details: %w", err)
-	}
-
-	return response.Payload, nil
-}
-
-// GetPipelineRunTasks gets tasks from pipeline run from job name
-func GetPipelineRunTasks(ctx context.Context, cfg config.Config, appName, jobName, pipelineRunName string) ([]*models.PipelineRunTask, error) {
-	impersonateUser := cfg.GetImpersonateUser()
-	impersonateGroup := cfg.GetImpersonateGroups()
-
-	params := pipelineJobClient.NewGetTektonPipelineRunTasksParams().
-		WithAppName(appName).
-		WithJobName(jobName).
-		WithPipelineRunName(pipelineRunName).
-		WithImpersonateUser(impersonateUser).
-		WithImpersonateGroup(impersonateGroup)
-
-	client := httpUtils.GetJobClient(cfg)
-	applicationJob, err := client.GetTektonPipelineRunTasksContext(ctx, params, nil)
-	if err != nil {
-		return nil, fmt.Errorf("failed to fetch tasks for pipelinerun: %w", err)
-	}
-
-	return applicationJob.Payload, nil
-}
-
 func GetLogForPipelineStep(ctx context.Context, cfg config.Config, appName, jobName, pipelineRunName, taskName, stepName string) (string, error) {
 	impersonateUser := cfg.GetImpersonateUser()
 	impersonateGroup := cfg.GetImpersonateGroups()
