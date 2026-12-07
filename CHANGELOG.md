@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.1](https://github.com/equinor/radix-cicd-canary/compare/v1.6.0..v1.6.1) - 2026-12-07
+
+### 🐛 Bug Fixes
+
+- Update sub-pipeline step tests to match new statuses (#320) - ([30de779](https://github.com/equinor/radix-cicd-canary/commit/30de779185c968d7e9bc006bc03b9a69fd48a2a6)) by @nilsgstrabo in [#320](https://github.com/equinor/radix-cicd-canary/pull/320)
+
+
 ## [1.6.0](https://github.com/equinor/radix-cicd-canary/compare/v1.5.9..v1.6.0) - 2026-11-06
 
 ### 🚀 Features
