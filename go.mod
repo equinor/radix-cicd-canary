@@ -1,6 +1,6 @@
 module github.com/equinor/radix-cicd-canary
 
-go 1.27.3
+go 1.27
 
 require (
 	github.com/equinor/radix-common v1.13.0

@@ -14,7 +14,7 @@ import (
 	"github.com/go-openapi/validate"
 )
 
-// Step Step holds general information about job step
+// Step Step holds general information about a job step
 //
 // swagger:model Step
 type Step struct {
@@ -57,8 +57,9 @@ type Step struct {
 	// SubPipelineStep StepTypeSubPipelineStep
 	// Unknown StepTypeUnknown
 	// Example: Build
+	// Required: true
 	// Enum: ["CloneConfig","PipelineRunner","Clone","Build","SubPipelineStep","Unknown"]
-	Type string `json:"type,omitempty"`
+	Type *string `json:"type"`
 
 	// sub pipeline task step
 	SubPipelineTaskStep *SubPipelineTaskStep `json:"subPipelineTaskStep,omitempty"`
@@ -230,12 +231,13 @@ func (m *Step) validateTypeEnum(path, location string, value string) error {
 }
 
 func (m *Step) validateType(formats strfmt.Registry) error {
-	if typeutils.IsZero(m.Type) { // not required
-		return nil
+
+	if err := validate.Required("type", "body", m.Type); err != nil {
+		return err
 	}
 
 	// value enum
-	if err := m.validateTypeEnum("type", "body", m.Type); err != nil {
+	if err := m.validateTypeEnum("type", "body", *m.Type); err != nil {
 		return err
 	}
 

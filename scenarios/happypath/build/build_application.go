@@ -93,15 +93,21 @@ func Application(ctx context.Context, cfg config.Config) error {
 		Add(jobutils.StepTypeClone, jobutils.WithComponents("redis"), jobutils.WithEnvironments("prod")).
 		Add(jobutils.StepTypeClone, jobutils.WithComponents("redis"), jobutils.WithEnvironments("qa")).
 		Add(jobutils.StepTypeSubPipelineStep,
-			jobutils.WithStatus(jobutils.StepStatusCompleted),
+			jobutils.WithStatus(jobutils.StepStatusSucceeded),
 			jobutils.WithSubPipelineTaskStep(&models.SubPipelineTaskStep{
 				Environment:  new("qa"),
-				PipelineName: new("radix-cicdcanary-test2")})).
+				PipelineName: new("radix-cicdcanary-test2"),
+				TaskName:     new("details"),
+				Name:         new("test-tekton"),
+			})).
 		Add(jobutils.StepTypeSubPipelineStep,
-			jobutils.WithStatus(jobutils.StepStatusCompleted),
+			jobutils.WithStatus(jobutils.StepStatusSucceeded),
 			jobutils.WithSubPipelineTaskStep(&models.SubPipelineTaskStep{
 				Environment:  new("prod"),
-				PipelineName: new("radix-cicdcanary-test2")})).
+				PipelineName: new("radix-cicdcanary-test2"),
+				TaskName:     new("details"),
+				Name:         new("test-tekton"),
+			})).
 		Add(jobutils.StepTypeBuild, jobutils.WithComponents("app"), jobutils.WithEnvironments("qa")).
 		Add(jobutils.StepTypeBuild, jobutils.WithComponents("app"), jobutils.WithEnvironments("prod")).
 		Add(jobutils.StepTypeBuild, jobutils.WithComponents("redis"), jobutils.WithEnvironments("prod")).
@@ -121,7 +127,7 @@ func Application(ctx context.Context, cfg config.Config) error {
 		if step == nil {
 			return false
 		}
-		return step.Type == string(jobutils.StepTypeBuild) && slice.ElementsMatch(step.Components, []string{"app"}) && slice.ElementsMatch(step.Environments, []string{"qa"})
+		return step.Type != nil && *step.Type == string(jobutils.StepTypeBuild) && slice.ElementsMatch(step.Components, []string{"app"}) && slice.ElementsMatch(step.Environments, []string{"qa"})
 	})
 
 	if !ok {
@@ -136,31 +142,22 @@ func Application(ctx context.Context, cfg config.Config) error {
 		return errors.New("build secrets are not contained in build log")
 	}
 
-	log.Ctx(ctx).Debug().Str("jobName", jobName).Msg("Checking Sub-pipeline run...")
-	pipelineRuns, err := jobutils.GetPipelineRuns(ctx, cfg, defaults.App2Name, jobName)
-	if err != nil {
-		return err
-	}
-	run, ok := slice.FindFirst(pipelineRuns, func(run *models.PipelineRun) bool {
-		return true
+	log.Ctx(ctx).Debug().Str("jobName", jobName).Msg("Checking sub-pipeline step...")
+	subPipelineStep, ok := slice.FindFirst(steps, func(step *models.Step) bool {
+		return step.Type != nil && *step.Type == string(jobutils.StepTypeSubPipelineStep) &&
+			step.SubPipelineTaskStep != nil &&
+			step.SubPipelineTaskStep.Environment != nil && *step.SubPipelineTaskStep.Environment == "prod" &&
+			step.SubPipelineTaskStep.PipelineName != nil && *step.SubPipelineTaskStep.PipelineName == "radix-cicdcanary-test2" &&
+			step.SubPipelineTaskStep.TaskName != nil && *step.SubPipelineTaskStep.TaskName == "details" &&
+			step.SubPipelineTaskStep.Name != nil && *step.SubPipelineTaskStep.Name == "test-tekton"
 	})
-	if !ok {
-		return errors.New("failed to find pipeline runs")
-	}
 
-	tasks, err := jobutils.GetPipelineRunTasks(ctx, cfg, defaults.App2Name, jobName, *run.KubeName)
-	if err != nil {
-		return err
-	}
-	targetTask, ok := slice.FindFirst(tasks, func(task *models.PipelineRunTask) bool {
-		return *task.Name == "details"
-	})
 	if !ok {
-		return errors.New("failed to find Tekton task")
+		return errors.New("failed to find sub-pipeline step")
 	}
 
 	// Test tekton log output contain parameters and secrets
-	tektonLogContent, err := jobutils.GetLogForPipelineStep(ctx, cfg, defaults.App2Name, jobName, *run.KubeName, *targetTask.KubeName, "test-tekton")
+	tektonLogContent, err := jobutils.GetLogForPipelineStep(ctx, cfg, defaults.App2Name, jobName, *subPipelineStep.SubPipelineTaskStep.PipelineRunName, *subPipelineStep.SubPipelineTaskStep.KubeName, *subPipelineStep.SubPipelineTaskStep.Name)
 	if err != nil {
 		return err
 	}

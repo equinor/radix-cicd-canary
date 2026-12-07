@@ -24,7 +24,6 @@ const (
 	StepStatusWaiting          StepStatus = "Waiting"
 	StepStatusRunning          StepStatus = "Running"
 	StepStatusSucceeded        StepStatus = "Succeeded"
-	StepStatusCompleted        StepStatus = "Completed" // Hack: the status for sub-pipelines are taken raw from taskrun.status.steps.terminated
 	StepStatusFailed           StepStatus = "Failed"
 	StepStatusStopped          StepStatus = "Stopped"
 	StepStatusStoppedNoChanges StepStatus = "StoppedNoChanges"
@@ -96,7 +95,7 @@ func (es *ExpectedSteps) Count() int {
 func (es *ExpectedSteps) HasStep(step models.Step) bool {
 
 	return slice.Any(es.steps, func(expectedStep expectedStep) bool {
-		if step.Type != string(expectedStep.StepType) {
+		if step.Type == nil || *step.Type != string(expectedStep.StepType) {
 			return false
 		}
 
@@ -128,7 +127,9 @@ func compareSubPipelineTaskStep(step *models.Step, expectedStep expectedStep) bo
 		return false
 	}
 	return equalStringPointers(step.SubPipelineTaskStep.Environment, expectedStep.SubPipelineTaskStep.Environment) &&
-		equalStringPointers(step.SubPipelineTaskStep.PipelineName, expectedStep.SubPipelineTaskStep.PipelineName)
+		equalStringPointers(step.SubPipelineTaskStep.PipelineName, expectedStep.SubPipelineTaskStep.PipelineName) &&
+		equalStringPointers(step.SubPipelineTaskStep.TaskName, expectedStep.SubPipelineTaskStep.TaskName) &&
+		equalStringPointers(step.SubPipelineTaskStep.Name, expectedStep.SubPipelineTaskStep.Name)
 }
 
 func equalStringPointers(first, second *string) bool {
