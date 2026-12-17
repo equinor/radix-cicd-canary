@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.2](https://github.com/equinor/radix-cicd-canary/compare/v1.6.1..v1.6.2) - 2026-12-17
+
+### 🐛 Bug Fixes
+
+- *(chore)* Bump dependencies (#325) - ([1bb2063](https://github.com/equinor/radix-cicd-canary/commit/1bb20632594f7b61f41442201f3da41a6567f34f)) by @nilsgstrabo in [#325](https://github.com/equinor/radix-cicd-canary/pull/325)
+
+
 ## [1.6.1](https://github.com/equinor/radix-cicd-canary/compare/v1.6.0..v1.6.1) - 2026-12-07
 
 ### 🐛 Bug Fixes
